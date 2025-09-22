@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battle Donkeys</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="hud">
+    <h1>Battle Donkeys</h1>
+    <div class="stats">
+      <div>Carrots: <span id="carrotCount">0</span></div>
+      <div>Wave: <span id="waveDisplay">1</span></div>
+    </div>
+    <div class="buttons">
+      <button id="spawnDonkey">Deploy Donkey (50)</button>
+      <button id="spawnKnight">Deploy Heavy Donkey (120)</button>
+      <button id="spawnMage">Deploy Mystic Donkey (200)</button>
+      <button id="upgradeIncome">Upgrade Farm (150)</button>
+    </div>
+  </header>
+  <main>
+    <section class="game-area">
+      <canvas id="gameCanvas" width="960" height="360"></canvas>
+    </section>
+    <aside class="info">
+      <h2>How to Play</h2>
+      <p>Grow your carrot economy and march your fearless donkey squad to topple the enemy barn.</p>
+      <ul>
+        <li>Carrots generate automatically. Upgrading your farm boosts income.</li>
+        <li>Deploy donkeys to defend your barn and push toward your foe.</li>
+        <li>If the enemy barn reaches 0 health you win. Protect your own!</li>
+      </ul>
+    </aside>
+  </main>
+  <footer>
+    <p>Built with HTML, CSS, and JavaScript.</p>
+  </footer>
+</body>
+</html>
