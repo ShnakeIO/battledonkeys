@@ -739,12 +739,20 @@ function buildStableCard(entry) {
     const affordable = canUpgrade && meta.lobbyCarrots >= upgradeCost;
     const disableAttr = (!canUpgrade || !affordable) ? " disabled" : "";
     const upgradeLabel = level >= MAX_UPGRADE_LEVEL ? "Maxed" : `Upgrade (${upgradeCost})`;
+    const equipLabel = inDeck ? "Unequip" : "Equip";
+    const equipHint = !inDeck && meta.deck.length >= 5 ? ' title="Lineup full - remove someone first"' : "";
+    const equipClass = inDeck ? "equip active" : "equip";
     footer = `
       <div class="actions">
         <span class="level-tag">Lv ${level + 1}</span>
-        <button class="upgrade" data-upgrade="${donkey.id}"${disableAttr}>
-          ${upgradeLabel}
-        </button>
+        <div class="action-buttons">
+          <button class="${equipClass}" data-equip="${donkey.id}"${equipHint}>
+            ${equipLabel}
+          </button>
+          <button class="upgrade" data-upgrade="${donkey.id}"${disableAttr}>
+            ${upgradeLabel}
+          </button>
+        </div>
       </div>
     `;
   } else {
@@ -846,6 +854,7 @@ function selectDonkeyForDeck(donkeyId) {
     meta.deck.push(donkeyId);
   }
   lobbyMessage.textContent = meta.deck.length === 5 ? "Lineup ready. Press Enter Battlefield." : "";
+  renderStable();
   renderDeck();
   updateSpawnButtonLabels();
 }
@@ -854,6 +863,7 @@ function removeDonkeyFromDeck(donkeyId) {
   const index = meta.deck.indexOf(donkeyId);
   if (index >= 0) {
     meta.deck.splice(index, 1);
+    renderStable();
     renderDeck();
     updateSpawnButtonLabels();
   }
@@ -1915,6 +1925,12 @@ function setupEventListeners() {
     if (upgradeBtn) {
       event.stopPropagation();
       upgradeDonkey(upgradeBtn.dataset.upgrade);
+      return;
+    }
+    const equipBtn = event.target.closest("button[data-equip]");
+    if (equipBtn) {
+      event.stopPropagation();
+      selectDonkeyForDeck(equipBtn.dataset.equip);
       return;
     }
     const card = event.target.closest(".stable-card");
