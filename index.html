@@ -13,12 +13,17 @@
     <div class="stats">
       <div>Carrots: <span id="carrotCount">0</span></div>
       <div>Wave: <span id="waveDisplay">1</span></div>
+      <div>World: <span id="worldDisplay">1</span></div>
+      <div>Level: <span id="levelDisplay">1</span></div>
     </div>
     <div class="buttons">
-      <button id="spawnDonkey">Deploy Donkey (50)</button>
-      <button id="spawnKnight">Deploy Heavy Donkey (120)</button>
-      <button id="spawnMage">Deploy Mystic Donkey (200)</button>
+      <button id="spawnPrimary">Deploy Vanguard (cost)</button>
+      <button id="spawnSecondary">Deploy Bulwark (cost)</button>
+      <button id="spawnUtility">Deploy Specialist (cost)</button>
+      <button id="spawnSupport">Deploy Support (cost)</button>
+      <button id="spawnUltimate">Deploy Mythic (cost)</button>
       <button id="upgradeIncome">Upgrade Farm (150)</button>
+      <button id="openLobby">Open Stable</button>
     </div>
   </header>
   <main>
@@ -27,16 +32,135 @@
     </section>
     <aside class="info">
       <h2>How to Play</h2>
-      <p>Grow your carrot economy and march your fearless donkey squad to topple the enemy barn.</p>
+      <p>Pick a world and level, assemble five donkeys from your stable, then outmatch the opposing menagerie.</p>
       <ul>
-        <li>Carrots generate automatically. Upgrading your farm boosts income.</li>
-        <li>Deploy donkeys to defend your barn and push toward your foe.</li>
-        <li>If the enemy barn reaches 0 health you win. Protect your own!</li>
+        <li>Earn carrots over time and through battle victories.</li>
+        <li>Spend carrots in the lobby to open Forage Pods for new donkey variants.</li>
+        <li>Deploy your selected squad during battle to break the enemy barn before yours falls.</li>
+        <li>Boss encounters await on level 10 of each world.</li>
       </ul>
     </aside>
   </main>
   <footer>
     <p>Built with HTML, CSS, and JavaScript.</p>
   </footer>
+
+  <div id="lobbyOverlay" class="overlay visible">
+    <div class="overlay-content">
+      <header class="overlay-header">
+        <div class="hero">
+          <h2>Battle Donkey Command</h2>
+          <p>Chart the campaign, rally your stable, and charge the barn.</p>
+        </div>
+        <div class="header-actions">
+          <div class="carrot-wallet">
+            <span class="label">Carrots</span>
+            <span class="value" id="lobbyCarrots">0</span>
+          </div>
+          <button id="battleNow" class="battle-now" type="button">Battle!</button>
+          <button class="close" id="closeLobby" title="Return to battlefield">×</button>
+        </div>
+      </header>
+
+      <div class="lobby-body">
+        <nav class="tab-rail" role="tablist">
+          <button class="tab-button active" data-tab="expedition" type="button">Expedition</button>
+          <button class="tab-button" data-tab="stable" type="button">Stable</button>
+          <button class="tab-button" data-tab="pods" type="button">Forage Pods</button>
+          <button class="tab-button" data-tab="lineup" type="button">Lineup</button>
+        </nav>
+
+        <div class="tab-panels">
+          <section class="lobby-section world-select tab-panel active" data-tab-panel="expedition">
+            <header>
+              <div>
+                <h3>World Expedition</h3>
+                <p>Select a world and level to scout the next encounter.</p>
+              </div>
+            </header>
+            <div class="selectors">
+              <label>
+                World
+                <select id="worldSelect"></select>
+              </label>
+              <label>
+                Level
+                <select id="levelSelect"></select>
+              </label>
+            </div>
+            <div class="world-grid" id="worldGrid"></div>
+            <div class="level-grid" id="levelGrid"></div>
+            <p class="world-description" id="worldDescription"></p>
+          </section>
+
+          <section class="lobby-section stable tab-panel" data-tab-panel="stable">
+            <header>
+              <div>
+                <h3>Stable Inventory</h3>
+                <p>Tap a card to toggle it into or out of your battle lineup.</p>
+              </div>
+              <div class="legend">
+                <span class="rarity common">Common</span>
+                <span class="rarity uncommon">Uncommon</span>
+                <span class="rarity rare">Rare</span>
+                <span class="rarity epic">Epic</span>
+                <span class="rarity mythic">Mythic</span>
+              </div>
+            </header>
+            <div class="stable-toolbar">
+              <label class="control sort">
+                Sort by
+                <select id="stableSort">
+                  <option value="rarity">Rarity</option>
+                  <option value="name">Name</option>
+                  <option value="role">Role</option>
+                  <option value="cost">Cost</option>
+                  <option value="level">Upgrade Level</option>
+                </select>
+              </label>
+              <div class="control filter" role="group" aria-label="Filter stable">
+                <span>Show</span>
+                <button type="button" class="chip active" data-filter="owned">Owned</button>
+                <button type="button" class="chip" data-filter="all">All</button>
+                <button type="button" class="chip" data-filter="locked">Locked</button>
+              </div>
+              <label class="control search">
+                <span class="sr-only">Search</span>
+                <input type="search" id="stableSearch" placeholder="Search donkeys..." autocomplete="off" />
+              </label>
+            </div>
+            <div id="stableList" class="stable-list"></div>
+          </section>
+
+          <section class="lobby-section gacha tab-panel" data-tab-panel="pods">
+            <header>
+              <div>
+                <h3>Forage Pods</h3>
+                <p>Spend carrots to uncover fresh recruits for your stable.</p>
+              </div>
+            </header>
+            <div class="gacha-actions">
+              <button id="openPod">Open Forage Pod (100)</button>
+              <button id="openFivePod">Open 5 Pods (450)</button>
+            </div>
+            <div id="gachaResult" class="gacha-result"></div>
+          </section>
+
+          <section class="lobby-section deck tab-panel" data-tab-panel="lineup">
+            <header>
+              <div>
+                <h3>Battle Lineup</h3>
+                <p>Lock in five donkeys to accompany you into the next fight.</p>
+              </div>
+            </header>
+            <div id="deckSlots" class="deck-slots"></div>
+            <button id="startExpedition" class="start-expedition">Enter Battlefield</button>
+            <p id="lobbyMessage" class="lobby-message"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
+
